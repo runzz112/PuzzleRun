@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle 3x3 Number Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .game-title {
+            color: #4a5568;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .game-subtitle {
+            color: #718096;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            flex: 1;
+            font-weight: 600;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+            background: #e2e8f0;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .puzzle-tile {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .puzzle-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .puzzle-tile.empty {
+            background: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+        
+        .puzzle-tile.empty:hover {
+            transform: none;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .win-message {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .high-score-display {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #8b4513;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            .puzzle-tile {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5rem;
+            }
+            
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">🧩 Puzzle 3×3</h1>
+        <p class="game-subtitle">Susun angka 1-8 dengan urutan yang benar!</p>
+        
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-label">Langkah</div>
+                <div class="stat-value" id="moves">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Waktu</div>
+                <div class="stat-value" id="timer">00:00</div>
+            </div>
+        </div>
+        
+        <div class="high-score-display">
+            🏆 High Score: <span id="highScore">Belum ada</span>
+        </div>
+        
+        <div class="puzzle-grid" id="puzzleGrid">
+            </div>
+        
+        <div class="win-message" id="winMessage">
+            🎉 Selamat! Anda berhasil menyelesaikan puzzle!
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="shufflePuzzle()">🎲 Acak</button>
+            <button class="btn btn-secondary" onclick="resetGame()">🔄 Reset</button>
+            <button class="btn btn-danger" onclick="exitGame()">🚪 Keluar</button>
+        </div>
+    </div>
+
+    <script>
+        let puzzle = [1, 2, 3, 4, 5, 6, 7, 8, 0]; // 0 represents empty space
+        let moves = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let gameWon = false;
+
+        const WIN_STATE = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+
+        function initGame() {
+            moves = 0;
+            gameWon = false;
+            startTime = null;
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('winMessage').style.display = 'none';
+            loadHighScore();
+            renderPuzzle();
+        }
+
+        function renderPuzzle() {
+            const grid = document.getElementById('puzzleGrid');
+            grid.innerHTML = '';
+            
+            puzzle.forEach((num, index) => {
+                const tile = document.createElement('button');
+                tile.className = 'puzzle-tile';
+                
+                if (num === 0) {
+                    tile.className += ' empty';
+                    tile.textContent = '';
+                } else {
+                    tile.textContent = num;
+                    tile.onclick = () => moveTile(index);
+                }
+                
+                grid.appendChild(tile);
+            });
+        }
+
+        function moveTile(index) {
+            if (gameWon) return;
+            
+            const emptyIndex = puzzle.indexOf(0);
+            const validMoves = getValidMoves(emptyIndex);
+            
+            if (validMoves.includes(index)) {
+                if (!startTime) {
+                    startTime = Date.now();
+                    startTimer();
+                }
+
+                // Swap tiles
+                [puzzle[index], puzzle[emptyIndex]] = [puzzle[emptyIndex], puzzle[index]];
+                moves++;
+                document.getElementById('moves').textContent = moves;
+                renderPuzzle();
+                
+                if (checkWin()) {
+                    gameWon = true;
+                    clearInterval(timerInterval);
+                    showWinMessage();
+                    updateHighScore();
+                }
+            }
+        }
+
+        function getValidMoves(emptyIndex) {
+            const validMoves = [];
+            const row = Math.floor(emptyIndex / 3);
+            const col = emptyIndex % 3;
+            
+            // Up
+            if (row > 0) validMoves.push(emptyIndex - 3);
+            // Down
+            if (row < 2) validMoves.push(emptyIndex + 3);
+            // Left
+            if (col > 0) validMoves.push(emptyIndex - 1);
+            // Right
+            if (col < 2) validMoves.push(emptyIndex + 1);
+            
+            return validMoves;
+        }
+
+        function checkWin() {
+            return puzzle.every((num, index) => num === WIN_STATE[index]);
+        }
+
+        function showWinMessage() {
+            const winMsg = document.getElementById('winMessage');
+            const timeText = document.getElementById('timer').textContent;
+            winMsg.innerHTML = `🎉 Selamat! Puzzle selesai dalam ${moves} langkah dan waktu ${timeText}!`;
+            winMsg.style.display = 'block';
+        }
+
+        function shufflePuzzle() {
+            // Reset game state
+            moves = 0;
+            gameWon = false;
+            startTime = null;
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('winMessage').style.display = 'none';
+            
+            // Start with solved puzzle and make 1000 random valid moves
+            puzzle = [...WIN_STATE];
+            
+            for (let i = 0; i < 1000; i++) {
+                const emptyIndex = puzzle.indexOf(0);
+                const validMoves = getValidMoves(emptyIndex);
+                const randomMove = validMoves[Math.floor(Math.random() * validMoves.length)];
+                
+                // Swap the empty tile with a random valid neighbor
+                [puzzle[emptyIndex], puzzle[randomMove]] = [puzzle[randomMove], puzzle[emptyIndex]];
+            }
+            
+            renderPuzzle();
+        }
+
+        function resetGame() {
+            puzzle = [...WIN_STATE];
+            initGame();
+        }
+
+        function exitGame() {
+            if (confirm('Apakah Anda yakin ingin keluar dari game?')) {
+                if (timerInterval) clearInterval(timerInterval);
+                document.body.innerHTML = `
+                    <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div style="background: white; padding: 40px; border-radius: 20px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+                            <h1 style="color: #4a5568; margin-bottom: 20px; font-family: 'Poppins', sans-serif;">👋 Terima kasih telah bermain!</h1>
+                            <p style="color: #718096; margin-bottom: 20px; font-family: 'Poppins', sans-serif;">Game Puzzle 3×3 telah ditutup.</p>
+                            <button onclick="location.reload()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 24px; border-radius: 10px; cursor: pointer; font-family: 'Poppins', sans-serif; font-weight: 600;">🔄 Main Lagi</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const seconds = (elapsed % 60).toString().padStart(2, '0');
+                document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+
+        function updateHighScore() {
+            const currentTimeText = document.getElementById('timer').textContent;
+            
+            // Convert time string "MM:SS" to seconds for comparison
+            const [minutes, seconds] = currentTimeText.split(':').map(Number);
+            const currentTimeInSeconds = minutes * 60 + seconds;
+
+            const savedScore = localStorage.getItem('puzzle3x3HighScore');
+            let shouldUpdate = false;
+            
+            if (!savedScore) {
+                shouldUpdate = true;
+            } else {
+                const highScore = JSON.parse(savedScore);
+                // Convert high score time to seconds
+                const [highMinutes, highSeconds] = highScore.time.split(':').map(Number);
+                const highScoreInSeconds = highMinutes * 60 + highSeconds;
+                
+                // Better score = fewer moves, or same moves but less time
+                if (moves < highScore.moves || (moves === highScore.moves && currentTimeInSeconds < highScoreInSeconds)) {
+                    shouldUpdate = true;
+                }
+            }
+            
+            if (shouldUpdate) {
+                const currentScore = { moves, time: currentTimeText };
+                localStorage.setItem('puzzle3x3HighScore', JSON.stringify(currentScore));
+                loadHighScore();
+            }
+        }
+
+        function loadHighScore() {
+            const savedScore = localStorage.getItem('puzzle3x3HighScore');
+            const highScoreElement = document.getElementById('highScore');
+            
+            if (savedScore) {
+                const score = JSON.parse(savedScore);
+                highScoreElement.textContent = `${score.moves} langkah dalam ${score.time}`;
+            } else {
+                highScoreElement.textContent = 'Belum ada';
+            }
+        }
+
+        // Initialize game when page loads
+        initGame();
+    </script>
+</body>
+</html>
